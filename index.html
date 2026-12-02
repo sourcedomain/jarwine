@@ -7,561 +7,117 @@
   <meta name="theme-color" content="#004d78">
   <title>Sourcedomain</title>
   <style>
-    :root {
-      color-scheme: dark;
-      font-family: "Segoe UI", "Segoe UI Variable", SegoeUI, Arial, sans-serif;
-      --ink: #fff;
-      --muted: #d7efff;
-      --blue: #0078d7;
-      --cyan: #00a4ef;
-      --green: #107c10;
-      --teal: #008272;
-      --purple: #5c2d91;
-      --orange: #d83b01;
-      --red: #c50f1f;
-      --gap: 10px;
-      --unit: 110px;
-    }
-
-    * { box-sizing: border-box; }
-    html { min-height: 100%; background: #003b5c; }
-    body {
-      min-height: 100vh;
-      margin: 0;
-      color: var(--ink);
-      background: linear-gradient(135deg, #003b5c, #006394 55%, #003653);
-      font: 300 16px/1.45 "Segoe UI", "Segoe UI Variable", SegoeUI, Arial, sans-serif;
-    }
-    button, input, textarea { font: inherit; }
-    button, a { -webkit-tap-highlight-color: transparent; }
-
-    .start {
-      width: min(1120px, 100%);
-      margin: 0 auto;
-      padding: 38px 28px 24px;
-    }
-    .masthead {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 26px;
-    }
-    .wordmark { color: #fff; text-decoration: none; }
-    .wordmark small {
-      display: block;
-      color: #b6e8ff;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: .11em;
-      text-transform: uppercase;
-    }
-    .wordmark strong {
-      display: block;
-      font-size: clamp(42px, 7vw, 72px);
-      font-weight: 200;
-      letter-spacing: -.055em;
-      line-height: 1.05;
-    }
-    .search {
-      display: flex;
-      width: min(360px, 42vw);
-      height: 44px;
-    }
-    .search input {
-      min-width: 0;
-      flex: 1;
-      border: 2px solid #fff;
-      border-right: 0;
-      border-radius: 0;
-      padding: 7px 12px;
-      color: #17212b;
-      background: #fff;
-      outline: 0;
-      font-size: 16px;
-    }
-    .search input:focus { box-shadow: inset 0 0 0 2px var(--cyan); }
-    .search button {
-      width: 48px;
-      border: 0;
-      border-radius: 0;
-      color: #0067a8;
-      background: #fff;
-      cursor: pointer;
-      font-size: 24px;
-    }
-
-    .tiles {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      grid-auto-rows: var(--unit);
-      grid-auto-flow: dense;
-      gap: var(--gap);
-    }
-    .tile {
-      position: relative;
-      display: flex;
-      min-width: 0;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      border: 0;
-      border-radius: 0;
-      padding: 15px;
-      color: #fff;
-      background: var(--blue);
-      text-align: left;
-      text-decoration: none;
-      cursor: pointer;
-      transition: filter .14s ease, transform .14s ease;
-    }
-    .tile:hover { filter: brightness(1.13); }
-    .tile:focus-visible { outline: 3px solid #fff; outline-offset: -4px; z-index: 1; }
-    .tile:active { transform: scale(.975); }
-    .wide { grid-column: span 2; }
-    .large { grid-column: span 2; grid-row: span 2; }
-    .small { grid-column: span 1; }
-    .tall { grid-row: span 2; }
-    .blue { background: var(--blue); }
-    .cyan { background: var(--cyan); }
-    .green { background: var(--green); }
-    .teal { background: var(--teal); }
-    .purple { background: var(--purple); }
-    .orange { background: var(--orange); }
-    .red { background: var(--red); }
-    .tile-icon {
-      align-self: flex-end;
-      font-size: 34px;
-      font-weight: 200;
-      line-height: 1;
-      opacity: .9;
-    }
-    .tile-title {
-      display: block;
-      font-size: 20px;
-      font-weight: 300;
-      line-height: 1.15;
-      overflow-wrap: anywhere;
-    }
-    .tile-subtitle {
-      display: block;
-      margin-top: 6px;
-      color: rgba(255,255,255,.82);
-      font-size: 13px;
-      line-height: 1.35;
-    }
-    .live-preview {
-      display: -webkit-box;
-      overflow: hidden;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-    }
-
-    /* An opened item remains a tile in the same one-layer Start screen. */
-    .reader {
-      grid-column: 1 / -1;
-      grid-row: span 4;
-      min-height: 430px;
-      overflow: auto;
-      padding: clamp(22px, 5vw, 54px);
-      background: #005a8a;
-    }
-    .reader h1 {
-      max-width: 850px;
-      margin: 0 0 10px;
-      font-size: clamp(38px, 7vw, 68px);
-      font-weight: 200;
-      letter-spacing: -.04em;
-      line-height: 1.04;
-    }
-    .reader-meta {
-      margin: 0 0 26px;
-      color: #bdeaff;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-    }
-    .reader-body { max-width: 760px; font-size: 19px; line-height: 1.65; }
-    .reader-body h2, .reader-body h3 { font-weight: 300; line-height: 1.2; }
-    .reader-body li { margin: .35em 0; }
-    .reader-actions { display: flex; flex-wrap: wrap; gap: var(--gap); margin-top: 28px; }
-    .reader-actions .tile { min-width: 145px; min-height: 86px; }
-
-    .editor-tile {
-      grid-column: 1 / -1;
-      grid-row: span 4;
-      overflow: auto;
-      padding: clamp(22px, 5vw, 54px);
-      background: #005a8a;
-    }
-    .editor-tile h1 {
-      margin: 0 0 8px;
-      font-size: clamp(38px, 7vw, 64px);
-      font-weight: 200;
-    }
-    .editor-form { display: grid; max-width: 760px; gap: 14px; }
-    .editor-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
-    .editor-form input, .editor-form textarea {
-      width: 100%;
-      border: 2px solid #fff;
-      border-radius: 0;
-      padding: 11px;
-      color: #17212b;
-      background: #fff;
-      outline: 0;
-      font-size: 16px;
-    }
-    .editor-form input:focus, .editor-form textarea:focus { box-shadow: inset 0 0 0 2px var(--cyan); }
-    .editor-form textarea { min-height: 210px; resize: vertical; }
-    .editor-form button {
-      min-height: 52px;
-      border: 0;
-      padding: 0 18px;
-      color: #fff;
-      background: var(--green);
-      text-align: left;
-      cursor: pointer;
-    }
-    .status { min-height: 24px; color: #c7f1ff; }
-    .status.error { color: #ffd2d2; }
-    .back-tile { width: 156px; min-height: 70px; margin-bottom: 20px; background: #0078d7; }
-    .footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 20px;
-      color: #c0e8fa;
-      font-size: 12px;
-    }
-    .footer a { color: inherit; text-decoration: none; }
-    .footer a:hover { text-decoration: underline; }
-    .empty-note { grid-column: span 2; background: #52616b; cursor: default; }
-
-    @media (max-width: 720px) {
-      .start { padding: 26px 16px 18px; }
-      .masthead { align-items: stretch; flex-direction: column; gap: 16px; }
-      .search { width: 100%; }
-      .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 96px; gap: 8px; }
-      .reader, .editor-tile { grid-row: span 5; }
-    }
-    @media (max-width: 420px) {
-      .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 104px; }
-      .wide, .large { grid-column: span 2; }
-      .small { grid-column: span 1; }
-      .reader, .editor-tile { grid-column: 1 / -1; }
-      .footer { flex-direction: column; }
-    }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+    :root{color-scheme:dark;font-family:"Segoe UI","Segoe UI Variable",SegoeUI,Arial,sans-serif;--bg:#004d78;--blue:#0063a6;--cyan:#00a4ef;--green:#107c10;--teal:#008272;--purple:#5c2d91;--orange:#d83b01;--red:#c50f1f;--gap:10px;--unit:112px}
+    *{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{min-height:100vh;margin:0;color:#fff;background:var(--bg);font:300 16px/1.45 "Segoe UI","Segoe UI Variable",SegoeUI,Arial,sans-serif}button,input,textarea{font:inherit}a,button{-webkit-tap-highlight-color:transparent}.svg-library{position:absolute;width:0;height:0;overflow:hidden}
+    .start{width:min(1160px,100%);margin:auto;padding:38px 30px 24px}.masthead{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:28px}.brand{color:#fff;text-decoration:none}.brand small{display:block;color:#b6e8ff;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}.brand strong{display:block;font-size:clamp(42px,7vw,72px);font-weight:200;letter-spacing:-.055em;line-height:1.05}
+    .search{display:flex;width:min(360px,42vw);height:44px}.search input{min-width:0;flex:1;border:2px solid #fff;border-right:0;border-radius:0;padding:7px 12px;color:#17212b;background:#fff;outline:0;font-size:16px}.search input:focus{box-shadow:inset 0 0 0 2px var(--cyan)}.search button{display:grid;width:48px;place-items:center;border:0;border-radius:0;color:#0067a8;background:#fff;cursor:pointer}.search svg{width:22px;height:22px}
+    .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:var(--unit);grid-auto-flow:dense;gap:var(--gap)}.tile{position:relative;display:flex;min-width:0;flex-direction:column;justify-content:space-between;overflow:hidden;border:0;border-radius:0;padding:15px;color:#fff;background:var(--blue);text-align:left;text-decoration:none;cursor:pointer;transition:filter .14s ease,transform .14s ease}.tile:hover{filter:brightness(1.13)}.tile:focus-visible{outline:3px solid #fff;outline-offset:-4px;z-index:1}.tile:active{transform:scale(.975)}.wide{grid-column:span 2}.large{grid-column:span 2;grid-row:span 2}.tall{grid-row:span 2}.blue{background:var(--blue)}.cyan{background:var(--cyan)}.green{background:var(--green)}.teal{background:var(--teal)}.purple{background:var(--purple)}.orange{background:var(--orange)}.red{background:var(--red)}.tile-icon{display:block;width:32px;height:32px;fill:currentColor}.tile-title{display:block;font-size:20px;font-weight:300;line-height:1.15;overflow-wrap:anywhere}.tile-subtitle{display:block;margin-top:6px;color:rgba(255,255,255,.86);font-size:13px;line-height:1.35}.live-preview{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3}.tile-status{display:block;margin-top:5px;color:rgba(255,255,255,.78);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+    .reader,.editor{grid-column:1/-1;grid-row:span 4;min-height:430px;overflow:auto;padding:clamp(22px,5vw,54px);background:#005a8a}.reader h1,.editor h1{max-width:850px;margin:0 0 10px;font-size:clamp(38px,7vw,68px);font-weight:200;letter-spacing:-.04em;line-height:1.04}.reader-meta{margin:0 0 26px;color:#bdeaff;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.reader-body{max-width:760px;font-size:19px;line-height:1.65}.reader-body h2,.reader-body h3{font-weight:300;line-height:1.2}.reader-body li{margin:.35em 0}.actions{display:flex;flex-wrap:wrap;gap:var(--gap);margin-top:28px}.actions .tile{min-width:150px;min-height:90px}.back{width:156px;min-height:70px;margin-bottom:20px;background:#0078d7}.editor h1{font-size:clamp(38px,7vw,64px)}.editor-form{display:grid;max-width:760px;gap:14px}.editor-form label{display:grid;gap:6px;font-size:13px;font-weight:600}.editor-form input,.editor-form textarea{width:100%;border:2px solid #fff;border-radius:0;padding:11px;color:#17212b;background:#fff;outline:0;font-size:16px}.editor-form input:focus,.editor-form textarea:focus{box-shadow:inset 0 0 0 2px var(--cyan)}.editor-form textarea{min-height:210px;resize:vertical}.editor-form button{min-height:52px;border:0;padding:0 18px;color:#fff;background:var(--green);text-align:left;cursor:pointer}.status{min-height:24px;color:#c7f1ff}.status.error{color:#ffd2d2}.empty{grid-column:span 2;background:#52616b;cursor:default}.footer{display:flex;justify-content:space-between;gap:12px;margin-top:20px;color:#c0e8fa;font-size:12px}.footer a{color:inherit;text-decoration:none}.footer a:hover{text-decoration:underline}
+    @media(max-width:720px){.start{padding:26px 16px 18px}.masthead{align-items:stretch;flex-direction:column;gap:16px}.search{width:100%}.tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:96px;gap:8px}.reader,.editor{grid-row:span 5}}
+    @media(max-width:420px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:104px}.wide,.large{grid-column:span 2}.reader,.editor{grid-column:1/-1}.footer{flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
   </style>
 </head>
 <body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="search-icon" viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 0 4.65 13.38L20.77 22 22 20.77l-5.62-5.62A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/></symbol>
+    <symbol id="grid-icon" viewBox="0 0 24 24"><path d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></symbol>
+    <symbol id="add-icon" viewBox="0 0 24 24"><path d="M11 2h2v9h9v2h-9v9h-2v-9H2v-2h9z"/></symbol>
+    <symbol id="book-icon" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v15H6a3 3 0 0 1-3-3V5a2 2 0 0 1 1-2zm1 2v12a3 3 0 0 1 1-.17h14V5H5zm2 2h10v2H7zm0 4h10v2H7zM6 19h14v-2H6a1 1 0 0 0 0 2z"/></symbol>
+    <symbol id="back-icon" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></symbol>
+    <symbol id="edit-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a1 1 0 0 0 0-1.42l-2.5-2.5a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75z"/></symbol>
+    <symbol id="history-icon" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-8.94 8H1l4 4 4-4H6.08A7 7 0 1 1 13 19a6.96 6.96 0 0 1-4.95-2.05l-1.42 1.42A8.96 8.96 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.25 2.52 1-1.64L14 12V8z"/></symbol>
+    <symbol id="refresh-icon" viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 0 0-7.93 7H2l3.5 3.5L9 11H6.08A6 6 0 0 1 16.24 7.76L14 10h7V3zM18 13a6 6 0 0 1-10.24 3.24L10 14H3v7l3.35-3.35A7.95 7.95 0 0 0 12 20a8 8 0 0 0 7.93-7H22l-3.5-3.5L15 13z"/></symbol>
+    <symbol id="alert-icon" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm0 4 7.5 13h-15z"/><path d="M11 10h2v5h-2zm0 7h2v2h-2z"/></symbol>
+    <symbol id="link-icon" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3z"/></symbol>
+  </svg>
   <div class="start">
     <header class="masthead">
-      <a class="wordmark" href="#home" aria-label="Sourcedomain home">
-        <small>Information, open to everyone</small>
-        <strong>Sourcedomain</strong>
-      </a>
-      <form class="search" id="queryForm" role="search">
-        <input id="queryInput" type="search" aria-label="Search Sourcedomain" placeholder="Search Sourcedomain">
-        <button type="submit" aria-label="Search">→</button>
-      </form>
+      <a class="brand" href="#home" aria-label="Sourcedomain home"><small>Information, open to everyone</small><strong>Sourcedomain</strong></a>
+      <form class="search" id="queryForm" role="search"><input id="queryInput" type="search" aria-label="Search Sourcedomain" placeholder="Search Sourcedomain"><button type="submit" aria-label="Search"><svg width="22" height="22" aria-hidden="true"><use href="#search-icon"></use></svg></button></form>
     </header>
-
-    <main class="tiles" id="app" aria-live="polite" aria-busy="true">
-      <div class="tile large cyan"><span class="tile-icon" aria-hidden="true">▦</span><span class="tile-title">Loading Sourcedomain…</span></div>
-    </main>
-
-    <footer class="footer">
-      <span>Sourcedomain is an everyone-contributed information source.</span>
-      <span id="repoFooter"></span>
-    </footer>
+    <main class="tiles" id="app" aria-live="polite" aria-busy="true"><div class="tile large cyan"><svg class="tile-icon" aria-hidden="true"><use href="#grid-icon"></use></svg><span class="tile-title">Loading Sourcedomain…</span></div></main>
+    <footer class="footer"><span>Sourcedomain is an everyone-contributed information source.</span><span id="repoFooter"></span></footer>
   </div>
-
   <script>
-    (() => {
+    (()=>{
       'use strict';
-
-      const OWNER = 'sourcedomain';
-      const REPO = 'jarwine';
-      const BRANCH = 'main';
-      const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
-      const app = document.getElementById('app');
-      const articles = new Map();
-      const palette = ['blue', 'teal', 'purple', 'green', 'orange', 'cyan', 'red'];
-
-      document.getElementById('repoFooter').innerHTML =
-        `<a href="https://github.com/${OWNER}/${REPO}">View on Github</a>`;
-
-      function escapeHTML(value = '') {
-        return String(value).replace(/[&<>"']/g, char => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        })[char]);
-      }
-
-      function slugify(value) {
-        return value.normalize('NFKD').toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '')
-          .slice(0, 70);
-      }
-
-      function decodeBase64(value) {
-        const bytes = Uint8Array.from(atob(value.replace(/\s/g, '')), char => char.charCodeAt(0));
-        return new TextDecoder().decode(bytes);
-      }
-
-      function encodeBase64(value) {
-        const bytes = new TextEncoder().encode(value);
-        let binary = '';
-        bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-        return btoa(binary);
-      }
-
-      function renderArticleText(text = '') {
-        const lines = String(text).replace(/\r/g, '').split('\n');
-        let html = '';
-        let paragraph = [];
-        let list = [];
-        const flushParagraph = () => {
-          if (!paragraph.length) return;
-          html += `<p>${paragraph.map(escapeHTML).join('<br>')}</p>`;
-          paragraph = [];
-        };
-        const flushList = () => {
-          if (!list.length) return;
-          html += `<ul>${list.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul>`;
-          list = [];
-        };
-
-        for (const line of lines) {
-          const heading = line.match(/^(#{1,3})\s+(.+)$/);
-          const bullet = line.match(/^\s*[-*]\s+(.+)$/);
-          if (heading) {
-            flushParagraph();
-            flushList();
-            const level = heading[1].length + 1;
-            html += `<h${level}>${escapeHTML(heading[2])}</h${level}>`;
-          } else if (bullet) {
-            flushParagraph();
-            list.push(bullet[1]);
-          } else if (!line.trim()) {
-            flushParagraph();
-            flushList();
-          } else {
-            flushList();
-            paragraph.push(line);
-          }
+      const OWNER='sourcedomain',REPO='jarwine',BRANCH='main';
+      const API=`https://api.github.com/repos/${OWNER}/${REPO}`;
+      const app=document.getElementById('app'),articles=new Map();
+      const colors=['blue','teal','purple','green','orange','cyan','red'];
+      const icon=name=>`<svg class="tile-icon" aria-hidden="true"><use href="#${name}-icon"></use></svg>`;
+      document.getElementById('repoFooter').innerHTML=`<a href="https://github.com/${OWNER}/${REPO}">View on Github</a>`;
+      const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const slugify=value=>value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,70);
+      function decode64(value){const bytes=Uint8Array.from(atob(value.replace(/\s/g,'')),c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
+      function encode64(value){const bytes=new TextEncoder().encode(value);let binary='';bytes.forEach(byte=>binary+=String.fromCharCode(byte));return btoa(binary)}
+      function renderText(text=''){
+        let html='',paragraph=[],list=[];
+        const flushP=()=>{if(paragraph.length){html+=`<p>${paragraph.map(esc).join('<br>')}</p>`;paragraph=[]}};
+        const flushL=()=>{if(list.length){html+=`<ul>${list.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`;list=[]}};
+        for(const line of String(text).replace(/\r/g,'').split('\n')){
+          const heading=line.match(/^(#{1,3})\s+(.+)$/),bullet=line.match(/^\s*[-*]\s+(.+)$/);
+          if(heading){flushP();flushL();const level=heading[1].length+1;html+=`<h${level}>${esc(heading[2])}</h${level}>`}
+          else if(bullet){flushP();list.push(bullet[1])}
+          else if(!line.trim()){flushP();flushL()}
+          else{flushL();paragraph.push(line)}
         }
-        flushParagraph();
-        flushList();
-        return html || '<p>This article is empty.</p>';
+        flushP();flushL();return html||'<p>This article is empty.</p>';
       }
-
-      async function loadArticles() {
-        try {
-          const response = await fetch(
-            `${API}/contents/articles?ref=${encodeURIComponent(BRANCH)}`,
-            { headers: { Accept: 'application/vnd.github+json' } }
-          );
-          if (!response.ok) {
-            throw new Error(response.status === 404
-              ? 'The articles folder is not available yet.'
-              : `Github returned ${response.status}.`);
-          }
-          const files = await response.json();
-          const jsonFiles = files.filter(file => file.type === 'file' && file.name.endsWith('.json'));
-          const results = await Promise.all(jsonFiles.map(async file => {
-            try {
-              const detail = await fetch(file.url, { headers: { Accept: 'application/vnd.github+json' } });
-              if (!detail.ok) return;
-              const record = await detail.json();
-              const article = JSON.parse(decodeBase64(record.content));
-              if (article.title && typeof article.content === 'string') {
-                articles.set(file.name, { ...article, _file: file.name, _sha: record.sha });
-              }
-            } catch (error) {
-              console.warn('Skipping unreadable article', file.name, error);
-            }
+      async function loadArticles(){
+        try{
+          const response=await fetch(`${API}/contents/articles?ref=${encodeURIComponent(BRANCH)}`,{headers:{Accept:'application/vnd.github+json'}});
+          if(!response.ok)throw new Error(response.status===404?'The articles folder is not available yet.':`Github returned ${response.status}.`);
+          const files=await response.json();
+          await Promise.all(files.filter(file=>file.type==='file'&&file.name.endsWith('.json')).map(async file=>{
+            try{const response=await fetch(file.url,{headers:{Accept:'application/vnd.github+json'}});if(!response.ok)return;const record=await response.json();const article=JSON.parse(decode64(record.content));if(article.title&&typeof article.content==='string')articles.set(file.name,{...article,_file:file.name,_sha:record.sha})}
+            catch(error){console.warn('Skipping unreadable article',file.name,error)}
           }));
-          void results;
           return true;
-        } catch (error) {
-          app.setAttribute('aria-busy', 'false');
-          app.innerHTML = `
-            <div class="tile large red">
-              <span class="tile-icon" aria-hidden="true">!</span>
-              <span><span class="tile-title">Sourcedomain could not load</span>
-              <span class="tile-subtitle">${escapeHTML(error.message)} Check Github and try again.</span></span>
-            </div>
-            <button class="tile wide blue" type="button" id="retryTile">
-              <span class="tile-icon" aria-hidden="true">↻</span><span class="tile-title">Try again</span>
-            </button>`;
-          document.getElementById('retryTile').onclick = async () => {
-            app.setAttribute('aria-busy', 'true');
-            await loadArticles();
-            showRoute();
-          };
-          return false;
+        }catch(error){
+          app.setAttribute('aria-busy','false');
+          app.innerHTML=`<div class="tile large red">${icon('alert')}<span><span class="tile-title">Sourcedomain could not load</span><span class="tile-subtitle">${esc(error.message)} Check Github and try again.</span></span></div><button class="tile wide blue" id="retryTile" type="button">${icon('refresh')}<span class="tile-title">Try again</span></button>`;
+          document.getElementById('retryTile').onclick=async()=>{app.setAttribute('aria-busy','true');if(await loadArticles())showRoute()};return false;
         }
       }
-
-      function articleTile(article, index) {
-        const color = palette[index % palette.length];
-        const size = index % 4 === 0 ? 'large' : (index % 3 === 0 ? 'wide' : '');
-        const excerpt = article.content.replace(/[#*_\n]/g, ' ').replace(/\s+/g, ' ').trim();
-        const preview = excerpt.slice(0, size === 'large' ? 120 : 76);
-        return `<a class="tile ${size} ${color}" href="#article/${encodeURIComponent(article._file)}">
-          <span class="tile-icon" aria-hidden="true">▤</span>
-          <span><span class="tile-title">${escapeHTML(article.title)}</span>
-          ${preview ? `<span class="tile-subtitle live-preview">${escapeHTML(preview)}${excerpt.length > preview.length ? '…' : ''}</span>` : ''}</span>
-        </a>`;
+      function articleTile(article,index){
+        const color=colors[index%colors.length],size=index%4===0?'large':index%3===0?'wide':'';
+        const text=article.content.replace(/[#*_\n]/g,' ').replace(/\s+/g,' ').trim(),preview=text.slice(0,size?120:76);
+        return `<a class="tile ${size} ${color}" href="#article/${encodeURIComponent(article._file)}">${icon('book')}<span><span class="tile-title">${esc(article.title)}</span>${preview?`<span class="tile-subtitle live-preview">${esc(preview)}${text.length>preview.length?'…':''}</span>`:''}<span class="tile-status">${esc(article.updated||'Sourcedomain article')}</span></span></a>`;
       }
-
-      function showHome() {
-        const sorted = [...articles.values()].sort((a, b) => a.title.localeCompare(b.title));
-        const articleTiles = sorted.map(articleTile).join('');
-        app.innerHTML = `
-          <a class="tile large cyan" href="#all">
-            <span class="tile-icon" aria-hidden="true">▦</span>
-            <span><span class="tile-title">All information</span>
-            <span class="tile-subtitle">${sorted.length} article${sorted.length === 1 ? '' : 's'} in Sourcedomain</span></span>
-          </a>
-          <a class="tile tall purple" href="#edit">
-            <span class="tile-icon" aria-hidden="true">＋</span><span class="tile-title">Contribute</span>
-          </a>
-          <a class="tile tall orange" href="https://github.com/${OWNER}/${REPO}" target="_blank" rel="noopener noreferrer">
-            <span class="tile-icon" aria-hidden="true">◇</span><span class="tile-title">Github</span>
-          </a>
-          ${articleTiles || `<div class="tile wide empty-note"><span class="tile-icon" aria-hidden="true">…</span><span class="tile-title">Your first article belongs here</span></div>`}`;
-        app.setAttribute('aria-busy', 'false');
+      function showHome(){
+        const items=[...articles.values()].sort((a,b)=>a.title.localeCompare(b.title));
+        app.innerHTML=`<a class="tile large cyan" href="#all">${icon('grid')}<span><span class="tile-title">All information</span><span class="tile-subtitle">${items.length} article${items.length===1?'':'s'} in Sourcedomain</span></span></a><a class="tile tall purple" href="#edit">${icon('add')}<span class="tile-title">Contribute</span></a><a class="tile tall orange" href="https://github.com/${OWNER}/${REPO}" target="_blank" rel="noopener noreferrer">${icon('link')}<span class="tile-title">Github</span></a>${items.map(articleTile).join('')||`<div class="tile wide empty">${icon('book')}<span class="tile-title">Your first article belongs here</span></div>`}`;
+        app.setAttribute('aria-busy','false');
       }
-
-      function showAll(filter = '') {
-        const query = filter.toLocaleLowerCase();
-        const matches = [...articles.values()]
-          .filter(article => !query || `${article.title} ${article.content}`.toLocaleLowerCase().includes(query))
-          .sort((a, b) => a.title.localeCompare(b.title));
-        app.innerHTML = `
-          <a class="tile wide blue" href="#home"><span class="tile-icon" aria-hidden="true">←</span><span class="tile-title">Sourcedomain</span></a>
-          <div class="tile wide cyan"><span class="tile-icon" aria-hidden="true">▦</span><span><span class="tile-title">${filter ? 'Search results' : 'All information'}</span><span class="tile-subtitle">${matches.length} result${matches.length === 1 ? '' : 's'}${filter ? ` for “${escapeHTML(filter)}”` : ''}</span></span></div>
-          ${matches.map(articleTile).join('') || `<div class="tile wide orange"><span class="tile-icon" aria-hidden="true">×</span><span class="tile-title">No matching information</span></div>`}
-          <a class="tile tall purple" href="#edit"><span class="tile-icon" aria-hidden="true">＋</span><span class="tile-title">Contribute</span></a>`;
-        app.setAttribute('aria-busy', 'false');
+      function showAll(filter=''){
+        const q=filter.toLocaleLowerCase(),items=[...articles.values()].filter(a=>!q||`${a.title} ${a.content}`.toLocaleLowerCase().includes(q)).sort((a,b)=>a.title.localeCompare(b.title));
+        app.innerHTML=`<a class="tile wide blue" href="#home">${icon('back')}<span class="tile-title">Sourcedomain</span></a><div class="tile wide cyan">${icon('grid')}<span><span class="tile-title">${filter?'Search results':'All information'}</span><span class="tile-subtitle">${items.length} result${items.length===1?'':'s'}${filter?` for “${esc(filter)}”`:''}</span></span></div>${items.map(articleTile).join('')||`<div class="tile wide orange">${icon('search')}<span class="tile-title">No matching information</span></div>`}<a class="tile tall purple" href="#edit">${icon('add')}<span class="tile-title">Contribute</span></a>`;
+        app.setAttribute('aria-busy','false');
       }
-
-      function showArticle(filename) {
-        const article = articles.get(filename);
-        if (!article) { showAll(); return; }
-        app.innerHTML = `
-          <article class="tile reader">
-            <a class="tile back-tile" href="#home"><span class="tile-icon" aria-hidden="true">←</span><span class="tile-title">Sourcedomain</span></a>
-            <h1>${escapeHTML(article.title)}</h1>
-            <p class="reader-meta">Sourcedomain · ${escapeHTML(article.updated || 'Date unavailable')}</p>
-            <div class="reader-body">${renderArticleText(article.content)}</div>
-            <div class="reader-actions">
-              <a class="tile purple" href="#edit/${encodeURIComponent(filename)}"><span class="tile-icon" aria-hidden="true">✎</span><span class="tile-title">Edit information</span></a>
-              <a class="tile teal" href="https://github.com/${OWNER}/${REPO}/commits/${BRANCH}/articles/${encodeURIComponent(filename)}" target="_blank" rel="noopener noreferrer"><span class="tile-icon" aria-hidden="true">↗</span><span class="tile-title">Github history</span></a>
-            </div>
-          </article>`;
-        app.setAttribute('aria-busy', 'false');
+      function showArticle(file){
+        const article=articles.get(file);if(!article){showAll();return}
+        app.innerHTML=`<article class="tile reader"><a class="tile back" href="#home">${icon('back')}<span class="tile-title">Sourcedomain</span></a><h1>${esc(article.title)}</h1><p class="reader-meta">Sourcedomain · ${esc(article.updated||'Date unavailable')}</p><div class="reader-body">${renderText(article.content)}</div><div class="actions"><a class="tile purple" href="#edit/${encodeURIComponent(file)}">${icon('edit')}<span class="tile-title">Edit information</span></a><a class="tile teal" href="https://github.com/${OWNER}/${REPO}/commits/${BRANCH}/articles/${encodeURIComponent(file)}" target="_blank" rel="noopener noreferrer">${icon('history')}<span class="tile-title">Github history</span></a></div></article>`;
+        app.setAttribute('aria-busy','false');
       }
-
-      function showEditor(article = null) {
-        const editing = Boolean(article);
-        app.innerHTML = `
-          <section class="tile editor-tile">
-            <a class="tile back-tile" href="${editing ? `#article/${encodeURIComponent(article._file)}` : '#home'}"><span class="tile-icon" aria-hidden="true">←</span><span class="tile-title">Back</span></a>
-            <h1>${editing ? 'Edit information' : 'Create information'}</h1>
-            <p class="reader-meta">Changes are committed to Github.</p>
-            <form class="editor-form" id="editorForm">
-              <label>Title<input id="articleTitle" maxlength="120" required value="${escapeHTML(article?.title || '')}"></label>
-              <label>Github access token<input id="githubToken" type="password" autocomplete="off" required placeholder="Fine-grained token for this repository"></label>
-              <label>Article content<textarea id="articleBody" required>${escapeHTML(article?.content || '')}</textarea></label>
-              <div class="status" id="saveStatus" role="status"></div>
-              <button type="submit">${editing ? 'Save changes to Github' : 'Publish to Sourcedomain'}</button>
-            </form>
-          </section>`;
-        app.setAttribute('aria-busy', 'false');
-
-        document.getElementById('editorForm').onsubmit = async event => {
-          event.preventDefault();
-          const status = document.getElementById('saveStatus');
-          const title = document.getElementById('articleTitle').value.trim();
-          const content = document.getElementById('articleBody').value;
-          const token = document.getElementById('githubToken').value.trim();
-          const slug = editing ? article._file.replace(/\.json$/, '') : slugify(title);
-          if (!slug) {
-            status.className = 'status error';
-            status.textContent = 'Enter a title with letters or numbers.';
-            return;
-          }
-          const filename = `${slug}.json`;
-          const existing = articles.get(filename);
-          if (existing && !editing) {
-            status.className = 'status error';
-            status.textContent = 'An article with this title already exists.';
-            return;
-          }
-          status.className = 'status';
-          status.textContent = 'Saving to Github…';
-          const record = { title, content, updated: new Date().toISOString().slice(0, 10) };
-          const body = {
-            message: `${editing ? 'Update' : 'Add'} Sourcedomain article: ${title}`,
-            content: encodeBase64(`${JSON.stringify(record, null, 2)}\n`),
-            branch: BRANCH
-          };
-          if (editing && article._sha) body.sha = article._sha;
-
-          try {
-            const response = await fetch(`${API}/contents/articles/${encodeURIComponent(filename)}`, {
-              method: 'PUT',
-              headers: {
-                Accept: 'application/vnd.github+json',
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify(body)
-            });
-            if (!response.ok) {
-              let detail = {};
-              try { detail = await response.json(); } catch (_) { /* Keep the status fallback. */ }
-              throw new Error(detail.message || `Github returned ${response.status}.`);
-            }
-            status.textContent = 'Saved to Github.';
-            await loadArticles();
-            location.hash = `article/${encodeURIComponent(filename)}`;
-          } catch (error) {
-            status.className = 'status error';
-            status.textContent = `Could not save: ${error.message}`;
-          }
+      function showEditor(article=null){
+        const editing=Boolean(article);
+        app.innerHTML=`<section class="tile editor"><a class="tile back" href="${editing?`#article/${encodeURIComponent(article._file)}`:'#home'}">${icon('back')}<span class="tile-title">Back</span></a><h1>${editing?'Edit information':'Create information'}</h1><p class="reader-meta">Changes are committed to Github.</p><form class="editor-form" id="editorForm"><label>Title<input id="articleTitle" maxlength="120" required value="${esc(article?.title||'')}"></label><label>Github access token<input id="githubToken" type="password" autocomplete="off" required placeholder="Fine-grained token for this repository"></label><label>Article content<textarea id="articleBody" required>${esc(article?.content||'')}</textarea></label><div class="status" id="saveStatus" role="status"></div><button type="submit">${editing?'Save changes to Github':'Publish to Sourcedomain'}</button></form></section>`;
+        app.setAttribute('aria-busy','false');
+        document.getElementById('editorForm').onsubmit=async event=>{
+          event.preventDefault();const status=document.getElementById('saveStatus'),title=document.getElementById('articleTitle').value.trim(),content=document.getElementById('articleBody').value,token=document.getElementById('githubToken').value.trim();
+          const slug=editing?article._file.replace(/\.json$/,''):slugify(title);if(!slug){status.className='status error';status.textContent='Enter a title with letters or numbers.';return}
+          const filename=`${slug}.json`,existing=articles.get(filename);if(existing&&!editing){status.className='status error';status.textContent='An article with this title already exists.';return}
+          status.className='status';status.textContent='Saving to Github…';const record={title,content,updated:new Date().toISOString().slice(0,10)};
+          const body={message:`${editing?'Update':'Add'} Sourcedomain article: ${title}`,content:encode64(`${JSON.stringify(record,null,2)}\n`),branch:BRANCH};if(editing&&article._sha)body.sha=article._sha;
+          try{const response=await fetch(`${API}/contents/articles/${encodeURIComponent(filename)}`,{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!response.ok){let detail={};try{detail=await response.json()}catch(_){}throw new Error(detail.message||`Github returned ${response.status}.`)}status.textContent='Saved to Github.';if(await loadArticles())location.hash=`article/${encodeURIComponent(filename)}`}
+          catch(error){status.className='status error';status.textContent=`Could not save: ${error.message}`}
         };
       }
-
-      function showRoute() {
-        const hash = location.hash.slice(1);
-        if (hash.startsWith('article/')) {
-          showArticle(decodeURIComponent(hash.slice('article/'.length)));
-        } else if (hash.startsWith('edit/')) {
-          showEditor(articles.get(decodeURIComponent(hash.slice('edit/'.length))) || null);
-        } else if (hash === 'edit') {
-          showEditor();
-        } else if (hash === 'all') {
-          showAll();
-        } else if (hash.startsWith('search/')) {
-          showAll(decodeURIComponent(hash.slice('search/'.length)));
-        } else {
-          showHome();
-        }
-      }
-
-      document.getElementById('queryForm').onsubmit = event => {
-        event.preventDefault();
-        const query = document.getElementById('queryInput').value.trim();
-        location.hash = query ? `search/${encodeURIComponent(query)}` : 'all';
-      };
-      window.addEventListener('hashchange', showRoute);
-      loadArticles().then(showRoute);
+      function showRoute(){const hash=location.hash.slice(1);if(hash.startsWith('article/'))showArticle(decodeURIComponent(hash.slice(8)));else if(hash.startsWith('edit/'))showEditor(articles.get(decodeURIComponent(hash.slice(5)))||null);else if(hash==='edit')showEditor();else if(hash==='all')showAll();else if(hash.startsWith('search/'))showAll(decodeURIComponent(hash.slice(7)));else showHome()}
+      document.getElementById('queryForm').onsubmit=event=>{event.preventDefault();const query=document.getElementById('queryInput').value.trim();location.hash=query?`search/${encodeURIComponent(query)}`:'all'};
+      window.addEventListener('hashchange',showRoute);loadArticles().then(loaded=>{if(loaded)showRoute()});
     })();
   </script>
 </body>
