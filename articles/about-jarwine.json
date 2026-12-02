@@ -1,5 +1,5 @@
 {
-  "title": "About Jarwine",
-  "content": "Jarwine is an independent, community-editable information source. Its articles are stored as JSON files in the public GitHub repository that hosts this site.\n\n## How it works\n\nVisitors can browse and search published articles without signing in. Contributors with write access to the repository can create and edit articles using a GitHub fine-grained personal access token. Edits are saved as commits in the repository.\n\n## Contributing\n\nChoose Create article to write a page, or use Edit while viewing an existing page. Keep information clear, useful, and supported by reliable sources. The editor supports section headings with ##, subheadings with ###, and unordered lists with - item.\n\nJarwine is an independent project and is not affiliated with Wikipedia or the Wikimedia Foundation.",
-  "updated": "2026-12-01"
+  "title": "What's Sourcedomain",
+  "content": "Sourcedomain is an independent, everyone information source. Its articles are saved as JSON files in a Github repository.\n\n## How it works\n\nContributors make content to Sourcedomain  and edit using a Github personal access. Sources are safely loaded to Github and inspected. Editing requires valid Github personal information.\n\n\nSourcedomain is a personnel.",
+  "updated": "2026-12-02"
 }
