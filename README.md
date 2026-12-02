@@ -1,16 +1,15 @@
-This is a Sourcedomain storage.
+This is a Sourcedomain README.
 
 # Sourcedomain
 
-An information source hosted with Github Pages. Sourcedomain is an original implementation for everyone's content or branding.
+An information source on Github. Sourcedomain is an original implementation, everyone's content and branding on Sourcedomain.
 
 ## Article storage and editing
 
-The static site is served from this repository by GitHub Pages.
-Public articles are JSON files in `articles/`; the site reads them using Github public Content API.
+Public articles are JSON files in `articles/`; Sourcedomain content is read using Github public Content API.
 
-To edit article, provide a GitHub fine-grained personal access restricted to this repository with **Contents: read and write** permission. Requires permit.
-The access is used only in the current page session and is not stored in `localStorage` or committed. Use a short-lived, narrowly scoped token; never paste a token into an untrusted site.
-Visitors can read and search. Github may enforce API rate limits.
+To edit on Sourcedomain, provide a Github fine-grained personal access restricted to this repository with **Contents: read and write** permission. Requires permit.
+The access is used only in the current page session and is not in `localStorage` or committed. Sourcedomain recommend single-use token.
+Github may enforce API rate limits.
 
 This collection is Jarwine.
