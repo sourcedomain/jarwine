@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>Peer storage · Sourced</title>
+  <style>
+    :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d1d1f;background:#f5f5f7;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}body{margin:0;line-height:1.5}.shell{max-width:760px;margin:auto;padding:28px 20px 48px}a{color:inherit}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:26px;font-weight:650;text-decoration:none}.muted{color:#68686d}.panel,.card{background:#fff;border:1px solid #e1e1e6;border-radius:12px;padding:18px;margin-top:16px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:190px}input,textarea,button{font:inherit}input,textarea{width:100%;padding:10px 12px;border:1px solid #c7c7cc;border-radius:8px;background:#fff}textarea{min-height:130px;resize:vertical}button{padding:9px 14px;border:1px solid #1d1d1f;border-radius:8px;background:#1d1d1f;color:#fff;cursor:pointer}button.secondary{background:#fff;color:#1d1d1f;border-color:#c7c7cc}button:disabled{opacity:.55;cursor:wait}label{display:grid;gap:6px;margin:12px 0;font-weight:600}.status{min-height:24px;color:#555}.status.error{color:#a12020}.card h3{margin:0 0 4px}.content{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#f0f0f2;color:#555}.notice{font-size:14px}.empty{padding:20px;text-align:center;color:#68686d}.warning{border-left:3px solid #d99a00;padding-left:12px}@media(max-width:520px){.shell{padding:18px 14px}.top{align-items:flex-start;flex-direction:column}}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="top"><a class="brand" href="./">Sourced</a><a href="./">Back to articles</a></header>
+    <h1>Peer-to-peer storage</h1>
+    <p class="muted">Keep article copies in browser storage and replicate them directly to connected peers.</p>
+    <section class="panel" aria-labelledby="peer-heading">
+      <h2 id="peer-heading">Network connection</h2>
+      <p>Share your peer ID with someone you trust, or enter their ID to connect. Connections use WebRTC; PeerJS’s public signaling service is used only to establish connections.</p>
+      <p><strong>Your peer ID:</strong> <code id="peerId">Starting…</code> <button class="secondary" id="copyId" type="button" disabled>Copy ID</button></p>
+      <form class="row" id="connectForm"><input id="remoteId" aria-label="Peer ID" placeholder="Enter a peer ID" autocomplete="off" required><button id="connectButton" type="submit" disabled>Connect</button></form>
+      <p id="networkStatus" class="status" role="status">Opening peer connection…</p>
+      <div id="peerList" class="muted">No peers connected.</div>
+    </section>
+    <section class="panel" aria-labelledby="publish-heading">
+      <h2 id="publish-heading">Store an article</h2>
+      <form id="articleForm">
+        <label>Title<input id="title" maxlength="160" required></label>
+        <label>Article content<textarea id="body" maxlength="500000" required></textarea></label>
+        <button id="saveButton" type="submit" disabled>Save and replicate</button>
+      </form>
+      <p id="saveStatus" class="status" role="status"></p>
+    </section>
+    <section aria-labelledby="stored-heading">
+      <div class="row"><h2 id="stored-heading">Available articles</h2><button class="secondary" id="refresh" type="button">Refresh peers</button></div>
+      <p class="muted notice">Local copies are kept in this browser’s IndexedDB. Copies from connected peers appear here too.</p>
+      <div id="articles"><div class="empty">Loading local storage…</div></div>
+    </section>
+    <section class="panel warning"><strong>Best-effort storage:</strong> this is not a permanent or globally discoverable network. At least one peer holding a copy must be online to retrieve it; browsers may clear local data. Keep backups of important content. Only connect to peers you trust.</section>
+  </main>
+<script>
+(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id), peerId=$('peerId'), networkStatus=$('networkStatus');
+  const DB_NAME='sourced-p2p-v1', STORE='articles', peers=new Map(), pending=new Map(), remoteArticles=new Map();
+  let db, peer;
+  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const makeId=()=>crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  function openDatabase(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE,{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
+  function transaction(mode,work){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode),store=tx.objectStore(STORE);let result;try{result=work(store)}catch(error){reject(error);return}tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Storage operation was cancelled'))})}
+  function localPut(article){return transaction('readwrite',store=>store.put(article))}
+  function localList(){return new Promise((resolve,reject)=>{const request=db.transaction(STORE,'readonly').objectStore(STORE).getAll();request.onsuccess=()=>resolve(request.result||[]);request.onerror=()=>reject(request.error)})}
+  function sendRequest(conn,type,data={}){return new Promise((resolve,reject)=>{if(!conn.open)return reject(new Error('Peer is not connected'));const id=makeId(),timer=setTimeout(()=>{pending.delete(id);reject(new Error('Peer did not respond'))},7000);pending.set(id,{resolve,reject,timer,peer:conn.peer});conn.send({type,id,...data})})}
+  function updatePeers(){const names=[...peers.keys()];$('peerList').textContent=names.length?`Connected: ${names.join(', ')}`:'No peers connected.';networkStatus.textContent=names.length?`${names.length} peer${names.length===1?'':'s'} connected.`:'Ready. Connect to another peer to replicate or retrieve articles.'}
+  function acceptConnection(conn){conn.on('open',()=>{peers.set(conn.peer,conn);updatePeers();sendRequest(conn,'list').then(items=>{items.forEach(item=>{if(validArticle(item))remoteArticles.set(item.id,item)});render()}).catch(()=>{})});conn.on('data',async message=>{if(!message||typeof message!=='object')return;if(message.type==='response'&&pending.has(message.id)){const item=pending.get(message.id);clearTimeout(item.timer);pending.delete(message.id);message.error?item.reject(new Error(message.error)):item.resolve(message.data);return}if(message.type==='put'){try{if(!validArticle(message.article))throw new Error('Invalid article data');await localPut(message.article);conn.send({type:'response',id:message.id,data:{stored:true}});render()}catch(error){conn.send({type:'response',id:message.id,error:error.message})}return}if(message.type==='list'){try{conn.send({type:'response',id:message.id,data:await localList()})}catch(error){conn.send({type:'response',id:message.id,error:'Could not read peer storage'})}}});conn.on('close',()=>{peers.delete(conn.peer);updatePeers();render()});conn.on('error',()=>{peers.delete(conn.peer);updatePeers()})}
+  function validArticle(item){return item&&typeof item.id==='string'&&typeof item.title==='string'&&typeof item.content==='string'&&item.title.length<=160&&item.content.length<=500000}
+  async function render(){let local=[];try{local=await localList()}catch(error){$('articles').innerHTML=`<div class="empty">Local storage error: ${escapeHtml(error.message)}</div>`;return}const all=new Map();local.forEach(item=>all.set(item.id,{...item,source:'This browser'}));remoteArticles.forEach(item=>{if(!all.has(item.id))all.set(item.id,{...item,source:'Connected peer'})});const entries=[...all.values()].sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));$('articles').innerHTML=entries.length?entries.map(item=>`<article class="card"><h3>${escapeHtml(item.title)}</h3><span class="badge">${escapeHtml(item.source)}</span> <span class="muted">${escapeHtml(item.updated||'')}</span><div class="content">${escapeHtml(item.content)}</div><button class="secondary replicate" data-id="${escapeHtml(item.id)}" type="button">Replicate to peers</button></article>`).join(''):'<div class="empty">No articles stored yet.</div>'}
+  async function refreshPeers(){remoteArticles.clear();const connected=[...peers.values()];for(const conn of connected){try{const items=await sendRequest(conn,'list');if(Array.isArray(items))items.forEach(item=>{if(validArticle(item))remoteArticles.set(item.id,item)})}catch{}}await render()}
+  $('copyId').onclick=async()=>{try{await navigator.clipboard.writeText(peerId.textContent);networkStatus.textContent='Peer ID copied.'}catch{networkStatus.textContent='Could not access clipboard; select and copy the ID.'}};
+  $('connectForm').onsubmit=event=>{event.preventDefault();const id=$('remoteId').value.trim();if(!id||!peer||id===peer.id)return;const button=$('connectButton');button.disabled=true;const conn=peer.connect(id,{reliable:true});acceptConnection(conn);conn.on('open',()=>{button.disabled=false;$('remoteId').value=''});conn.on('error',error=>{networkStatus.textContent=`Connection failed: ${error.message}`;button.disabled=false})};
+  $('articleForm').onsubmit=async event=>{event.preventDefault();const title=$('title').value.trim(),content=$('body').value;if(!title)return;const article={id:makeId(),title,content,updated:new Date().toISOString()};const button=$('saveButton');button.disabled=true;$('saveStatus').textContent='Saving locally and replicating…';try{await localPut(article);let replicated=0;for(const conn of peers.values()){try{await sendRequest(conn,'put',{article});replicated++}catch{}}$('saveStatus').textContent=replicated?`Saved here and replicated to ${replicated} peer${replicated===1?'':'s'}.`:'Saved in this browser. Connect to peers to make network copies.';$('articleForm').reset();await render()}catch(error){$('saveStatus').textContent=`Could not save: ${error.message}`}finally{button.disabled=!peer||peer.destroyed}};
+  $('articles').addEventListener('click',async event=>{const button=event.target.closest('.replicate');if(!button)return;const article=(await localList()).find(item=>item.id===button.dataset.id)||remoteArticles.get(button.dataset.id);if(!article)return;button.disabled=true;let count=0;for(const conn of peers.values()){try{await sendRequest(conn,'put',{article});count++}catch{}}button.disabled=false;networkStatus.textContent=count?`Replicated to ${count} peer${count===1?'':'s'}.`:'No peers accepted the copy.'});
+  $('refresh').onclick=refreshPeers;
+  async function start(){try{if(!window.Peer)throw new Error('PeerJS could not be loaded. Check your connection.');db=await openDatabase();await render();peer=new Peer(undefined,{debug:0});peer.on('open',id=>{peerId.textContent=id;$('copyId').disabled=false;$('connectButton').disabled=false;$('saveButton').disabled=false;updatePeers()});peer.on('connection',acceptConnection);peer.on('error',error=>{networkStatus.textContent=`Peer network error: ${error.type||error.message}`});peer.on('disconnected',()=>{networkStatus.textContent='Signaling disconnected; reconnecting…';peer.reconnect()});peer.on('close',()=>{networkStatus.textContent='Peer connection closed.'})}catch(error){networkStatus.textContent=`Could not start storage: ${error.message}`;networkStatus.classList.add('error')}}
+  start();
+})();
+</script>
+</body>
+</html>
